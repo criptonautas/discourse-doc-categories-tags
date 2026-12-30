@@ -113,9 +113,8 @@ see or type. They are opinionated, so they're off by default:
   your reverse proxy fixes that, as long as it matches only the HTML paths
   and leaves `/tag/<tag>/l/<filter>.json` alone — the component fetches that
   for its own data.
-- The hidden disabled rows in the tag search are not covered by a test;
-  exercising them needs a category with restricted tag groups driven through
-  the composer. Everything else here is.
+- The hidden disabled rows in the tag search are only tested with core's new select
+  controls (`enable_new_select_controls`), not with the older ones.
 
 ## Development
 
