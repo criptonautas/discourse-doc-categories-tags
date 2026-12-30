@@ -208,4 +208,44 @@ RSpec.describe "discourse-doc-categories-tags" do
     expect(page).to have_css("a.hashtag-cooked[data-slug='handbook']")
     expect(page).to have_no_css("a.hashtag-cooked[data-slug='wiki']")
   end
+
+  context "with the new select controls" do
+    fab!(:admin)
+    fab!(:todo_tag) { Fabricate(:tag, name: "todo") }
+    fab!(:ready_tag) { Fabricate(:tag, name: "ready-to-deploy") }
+    fab!(:tag_group) do
+      Fabricate(:tag_group, name: "Workflow", tags: [todo_tag, ready_tag], one_per_topic: true)
+    end
+    fab!(:tagged_topic) { Fabricate(:topic, category: other_category, tags: [todo_tag]) }
+    fab!(:tagged_post) { Fabricate(:post, topic: tagged_topic, user: admin) }
+
+    let(:tag_select) { PageObjects::Components::UiKit::DSelect.at("#reply-control .d-select-tag") }
+
+    before do
+      SiteSetting.enable_new_select_controls = true
+      sign_in(admin)
+    end
+
+    def search_sibling_tag
+      visit tagged_topic.url
+      find("#post_1 .post-controls .edit").click
+      tag_select.search("ready")
+    end
+
+    it "keeps the rows core disables by default" do
+      search_sibling_tag
+
+      expect(tag_select).to have_disabled_option(ready_tag.id)
+    end
+
+    it "leaves them out when enabled" do
+      Fabricate(:tag, name: "ready-control")
+      component.update_setting(:hide_disabled_tag_rows, true)
+      component.save!
+      search_sibling_tag
+
+      expect(tag_select).to have_option_name("ready-control")
+      expect(tag_select).to have_no_option(ready_tag.id)
+    end
+  end
 end
